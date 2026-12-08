@@ -1,33 +1,69 @@
 # EX-NO-11-ELLIPTIC-CURVE-CRYPTOGRAPHY-ECC
+        lambda = (Q.y - P.y) * modInverse(Q.x - P.x, p) % p;
+    }
 
-## Aim:
-To Implement ELLIPTIC CURVE CRYPTOGRAPHY(ECC)
+    R.x = (lambda * lambda - P.x - Q.x) % p;
+    R.y = (lambda * (P.x - R.x) - P.y) % p;
+    
+    R.x = (R.x + p) % p;
+    R.y = (R.y + p) % p;
 
+    return R;
+}
 
-## ALGORITHM:
+Point scalarMultiplication(Point P, long long int k, long long int a, long long int p) {
+    Point result = P;
+    k--;
+    while (k > 0) {
+        result = pointAddition(result, P, a, p);
+        k--;
+    }
 
-1. Elliptic Curve Cryptography (ECC) is a public-key cryptography technique based on the algebraic structure of elliptic curves over finite fields.
+    return result;
+}
 
-2. Initialization:
-   - Select an elliptic curve equation \( y^2 = x^3 + ax + b \) with parameters \( a \) and \( b \), along with a large prime \( p \) (defining the finite field).
-   - Choose a base point \( G \) on the curve, which will be used for generating public keys.
+int main() {
+    long long int p, a, b, privateA, privateB;
+    Point G, publicA, publicB, sharedSecretA, sharedSecretB;
 
-3. Key Generation:
-   - Each party selects a private key \( d \) (a random integer).
-   - Calculate the public key as \( Q = d \times G \) (using elliptic curve point multiplication).
+    printf("Enter the prime number (p): ");
+    scanf("%lld", &p);
+    printf("Enter the curve parameters (a and b) for equation y^2 = x^3 + ax + b: ");
+    scanf("%lld %lld", &a, &b);
+    printf("Enter the base point G (x and y): ");
+    scanf("%lld %lld", &G.x, &G.y);
 
-4. Encryption and Decryption:
-   - Encryption: The sender uses the recipient’s public key and the base point \( G \) to encode the message.
-   - Decryption: The recipient uses their private key to decode the message and retrieve the original plaintext.
+    printf("Enter Alice's private key: ");
+    scanf("%lld", &privateA);
+    printf("Enter Bob's private key: ");
+    scanf("%lld", &privateB);
 
-5. Security: ECC’s security relies on the Elliptic Curve Discrete Logarithm Problem (ECDLP), making it highly secure with shorter key lengths compared to traditional methods like RSA.
+    publicA = scalarMultiplication(G, privateA, a, p); 
+    publicB = scalarMultiplication(G, privateB, a, p); 
 
-## Program:
+    printf("Alice's public key: (%lld, %lld)\n", publicA.x, publicA.y);
+    printf("Bob's public key: (%lld, %lld)\n", publicB.x, publicB.y);
 
+    sharedSecretA = scalarMultiplication(publicB, privateA, a, p); 
+    sharedSecretB = scalarMultiplication(publicA, privateB, a, p); 
+
+    printf("Shared secret computed by Alice: (%lld, %lld)\n", sharedSecretA.x, sharedSecretA.y);
+    printf("Shared secret computed by Bob: (%lld, %lld)\n", sharedSecretB.x, sharedSecretB.y);
+
+    if (sharedSecretA.x == sharedSecretB.x && sharedSecretA.y == sharedSecretB.y) {
+        printf("Key exchange successful. Both shared secrets match!\n");
+    } else {
+        printf("Key exchange failed. Shared secrets do not match.\n");
+    }
+
+    return 0;
+}
+```
 
 
 ## Output:
 
+<img width="713" height="356" alt="image" src="https://github.com/user-attachments/assets/1c4cac38-b9ad-4578-8974-60294b1b9358" />
 
 ## Result:
 The program is executed successfully
